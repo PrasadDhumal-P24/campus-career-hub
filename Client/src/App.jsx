@@ -1,6 +1,5 @@
-
 import { useState, useEffect } from "react";
-import OpportunityCard from "./components/OpportunityCard";
+import OpportunityCard from "./Components/OpportunityCard";
 import "./App.css";
 
 function App() {
@@ -22,7 +21,6 @@ function App() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
 
-  // GET API
   useEffect(() => {
     async function fetchOpportunities() {
       try {
@@ -36,7 +34,6 @@ function App() {
 
         const data = await response.json();
         setOpportunities(data.opportunities);
-
       } catch (err) {
         setError(err.message);
       } finally {
@@ -47,17 +44,13 @@ function App() {
     fetchOpportunities();
   }, []);
 
-  // Handle input changes
   function handleChange(e) {
     const { name, value } = e.target;
-
     setFormData({
       ...formData,
       [name]: value
     });
   }
-
-  // POST API
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -65,7 +58,6 @@ function App() {
 
     try {
       setSubmitting(true);
-
       const isEditing = Boolean(editingId);
 
       const url = isEditing
@@ -89,19 +81,13 @@ function App() {
       if (isEditing) {
         setOpportunities((prev) =>
           prev.map((item) =>
-            item._id === editingId
-              ? data.opportunity
-              : item
+            item._id === editingId ? data.opportunity : item
           )
         );
       } else {
-        setOpportunities((prev) => [
-          data.opportunity,
-          ...prev
-        ]);
+        setOpportunities((prev) => [data.opportunity, ...prev]);
       }
 
-      // Reset form and editing mode
       setFormData({
         title: "",
         company: "",
@@ -110,9 +96,7 @@ function App() {
         deadline: "",
         link: ""
       });
-
       setEditingId(null);
-
     } catch (err) {
       setFormError(err.message);
     } finally {
@@ -120,12 +104,8 @@ function App() {
     }
   }
 
-
-
-
   function handleEdit(opportunity) {
     setEditingId(opportunity._id);
-
     setFormData({
       title: opportunity.title,
       company: opportunity.company,
@@ -138,7 +118,6 @@ function App() {
     });
   }
 
-
   async function handleDelete(id) {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this opportunity?"
@@ -149,9 +128,7 @@ function App() {
     try {
       const response = await fetch(
         `http://localhost:5000/api/opportunities/${id}`,
-        {
-          method: "DELETE"
-        }
+        { method: "DELETE" }
       );
 
       const data = await response.json();
@@ -163,7 +140,6 @@ function App() {
       setOpportunities((prev) =>
         prev.filter((item) => item._id !== id)
       );
-
     } catch (err) {
       setError(err.message);
     }
@@ -172,12 +148,10 @@ function App() {
   const filteredOpportunities =
     filter === "All"
       ? opportunities
-      : opportunities.filter(
-        (item) => item.type === filter
-      );
+      : opportunities.filter((item) => item.type === filter);
 
   return (
-    <div className="app-container" >
+    <div className="app-container">
       <h1>Campus Career Hub</h1>
 
       <h2>Add New Opportunity</h2>
@@ -230,7 +204,6 @@ function App() {
           onChange={handleChange}
         />
 
-
         <button type="submit" disabled={submitting}>
           {submitting
             ? "Please wait..."
@@ -238,8 +211,6 @@ function App() {
               ? "Update Opportunity"
               : "Add Opportunity"}
         </button>
-
-
       </form>
 
       {formError && <p>{formError}</p>}
@@ -247,46 +218,30 @@ function App() {
       <h2>Available Opportunities</h2>
 
       <div className="filter-buttons">
-        <button onClick={() => setFilter("All")}>
-          All
-        </button>
-
-        <button onClick={() => setFilter("Internship")}>
-          Internship
-        </button>
-
-        <button onClick={() => setFilter("Full-time")}>
-          Full-time
-        </button>
-
-        <button onClick={() => setFilter("Part-time")}>
-          Part-time
-        </button>
+        <button type="button" onClick={() => setFilter("All")}>All</button>
+        <button type="button" onClick={() => setFilter("Internship")}>Internship</button>
+        <button type="button" onClick={() => setFilter("Full-time")}>Full-time</button>
+        <button type="button" onClick={() => setFilter("Part-time")}>Part-time</button>
       </div>
 
       {loading && <p>Loading opportunities...</p>}
       {error && <p>{error}</p>}
 
-
       {!loading && !error && filteredOpportunities.length === 0 && (
         <div className="empty-state">
           <h3>No Opportunities Found</h3>
-
           <p>
             {opportunities.length === 0
               ? "There are no opportunities available yet."
               : "No opportunities match the selected filter."}
           </p>
-
           {filter !== "All" && (
-            <button onClick={() => setFilter("All")}>
+            <button type="button" onClick={() => setFilter("All")}>
               Show All Opportunities
             </button>
           )}
         </div>
       )}
-
-
 
       {filteredOpportunities.map((item) => (
         <OpportunityCard
@@ -296,8 +251,6 @@ function App() {
           onDelete={handleDelete}
         />
       ))}
-
-
     </div>
   );
 }
