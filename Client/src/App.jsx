@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import OpportunityCard from "./Components/OpportunityCard";
 import "./App.css";
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
 function App() {
   const [opportunities, setOpportunities] = useState([]);
@@ -25,7 +27,7 @@ function App() {
     async function fetchOpportunities() {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/opportunities"
+          `${API_BASE_URL}/api/opportunities`
         );
 
         if (!response.ok) {
@@ -61,8 +63,8 @@ function App() {
       const isEditing = Boolean(editingId);
 
       const url = isEditing
-        ? `http://localhost:5000/api/opportunities/${editingId}`
-        : "http://localhost:5000/api/opportunities";
+        ? `${API_BASE_URL}/api/opportunities/${editingId}`
+        : `${API_BASE_URL}/api/opportunities`;
 
       const response = await fetch(url, {
         method: isEditing ? "PATCH" : "POST",
@@ -127,7 +129,7 @@ function App() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/opportunities/${id}`,
+        `${API_BASE_URL}/api/opportunities/${id}`,
         { method: "DELETE" }
       );
 
