@@ -6,40 +6,36 @@ A full-stack web application for managing job and internship opportunities for c
 
 Campus Career Hub helps students explore and manage opportunities through a simple, responsive interface. Users can view available opportunities, filter them by type, and manage opportunity records.
 
-## Features
+## Current MVP Features
 
-- Create new job and internship opportunities
-- View all available opportunities
-- Edit existing opportunity details
-- Delete opportunities
-- Filter by Internship, Full-time, and Part-time
+- Create, view, update and delete opportunities
+- Filter by Internship, Full-time and Part-time
 - Form validation and error handling
 - Responsive user interface
 - MongoDB database integration
 
 ## Tech Stack
 
-**Frontend**
-- React.js
-- CSS
-- Fetch API
-
-**Backend**
-- Node.js
-- Express.js
-- Mongoose
-
-**Database**
-- MongoDB
+- **Frontend:** React, CSS, Fetch API, Vite
+- **Backend:** Node.js, Express.js, Mongoose
+- **Database:** MongoDB
 
 ## Project Structure
 
 ```text
-Campus Career Hub/
-├── client/
-│   └── src/
-├── server/
-│   ├── models/
+campus-career-hub/
+├── Client/
+│   ├── public/
+│   ├── src/
+│   │   ├── Components/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── package.json
+│   └── vite.config.js
+├── Server/
+│   ├── Model/
 │   │   └── Opportunity.js
 │   ├── .env.example
 │   ├── .gitignore
@@ -50,21 +46,26 @@ Campus Career Hub/
 
 ## Getting Started
 
+### Prerequisites
+
+- Node.js and npm
+- MongoDB running locally
+
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd "Campus Career Hub"
+git clone https://github.com/PrasadDhumal-P24/campus-career-hub.git
+cd campus-career-hub
 ```
 
-### 2. Setup the backend
+### 2. Configure and start the backend
 
 ```bash
-cd server
+cd Server
 npm install
 ```
 
-Create a `.env` file inside the `server` folder:
+Create a `.env` file inside the `Server` directory using `.env.example` as a reference. Add your own MongoDB connection string.
 
 ```env
 PORT=5000
@@ -77,17 +78,17 @@ Start the backend:
 node server.js
 ```
 
-### 3. Setup the frontend
+### 3. Start the frontend
 
-Open another terminal:
+Open a second terminal from the repository root:
 
 ```bash
-cd client
+cd Client
 npm install
 npm run dev
 ```
 
-Open the local URL displayed by Vite in your browser.
+Open the local URL shown by Vite.
 
 ## API Endpoints
 
@@ -98,18 +99,14 @@ Open the local URL displayed by Vite in your browser.
 | PATCH | `/api/opportunities/:id` | Update an opportunity |
 | DELETE | `/api/opportunities/:id` | Delete an opportunity |
 
-## Future Improvements
-
-- User authentication and profiles
-- Recruiter dashboard
-- Verified job listings
-- Resume analysis and AI-based job recommendations
-- Application tracking
-
 ## Project Status
 
-Portfolio MVP — core opportunity management and full-stack integration completed. Deployment and future enhancements are planned.
+**Portfolio MVP in development.** The current version demonstrates opportunity CRUD, filtering and React–Express–MongoDB integration. Authentication, recruiter features, live job feeds and deployment are planned future work.
 
-## Author
+## Future Improvements
 
-Developed as a full-stack portfolio project.
+- Student and recruiter authentication
+- Student profiles and recruiter dashboard
+- Verified opportunity listings
+- Resume analysis and AI-based job recommendations
+- Application tracking
