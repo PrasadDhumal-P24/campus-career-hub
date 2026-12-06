@@ -1,8 +1,12 @@
 import { useState, useEffect } from "react";
-import OpportunityCard from "./Components/OpportunityCard";
+import OpportunityCard from "./components/OpportunityCard";
 import "./App.css";
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+import {
+  getOpportunities,
+  saveOpportunity,
+  deleteOpportunity
+} from "./services/opportunityService";
+import FilterBar from "./components/FilterBar";
 
 function App() {
   const [opportunities, setOpportunities] = useState([]);
@@ -24,18 +28,10 @@ function App() {
   const [formError, setFormError] = useState("");
 
   useEffect(() => {
-    async function fetchOpportunities() {
+    async function fetchData() {
       try {
-        const response = await fetch(
-          `${API_BASE_URL}/api/opportunities`
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch opportunities");
-        }
-
-        const data = await response.json();
-        setOpportunities(data.opportunities);
+        const data = await getOpportunities();
+        setOpportunities(data);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -43,7 +39,7 @@ function App() {
       }
     }
 
-    fetchOpportunities();
+    fetchData();
   }, []);
 
   function handleChange(e) {
@@ -60,34 +56,23 @@ function App() {
 
     try {
       setSubmitting(true);
-      const isEditing = Boolean(editingId);
 
-      const url = isEditing
-        ? `${API_BASE_URL}/api/opportunities/${editingId}`
-        : `${API_BASE_URL}/api/opportunities`;
+      const savedOpportunity = await saveOpportunity(
+        formData,
+        editingId
+      );
 
-      const response = await fetch(url, {
-        method: isEditing ? "PATCH" : "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(formData)
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Request failed");
-      }
-
-      if (isEditing) {
+      if (editingId) {
         setOpportunities((prev) =>
           prev.map((item) =>
-            item._id === editingId ? data.opportunity : item
+            item._id === editingId ? savedOpportunity : item
           )
         );
       } else {
-        setOpportunities((prev) => [data.opportunity, ...prev]);
+        setOpportunities((prev) => [
+          savedOpportunity,
+          ...prev
+        ]);
       }
 
       setFormData({
@@ -98,6 +83,7 @@ function App() {
         deadline: "",
         link: ""
       });
+
       setEditingId(null);
     } catch (err) {
       setFormError(err.message);
@@ -128,16 +114,7 @@ function App() {
     if (!confirmDelete) return;
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/api/opportunities/${id}`,
-        { method: "DELETE" }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to delete");
-      }
+      await deleteOpportunity(id);
 
       setOpportunities((prev) =>
         prev.filter((item) => item._id !== id)
@@ -219,12 +196,7 @@ function App() {
 
       <h2>Available Opportunities</h2>
 
-      <div className="filter-buttons">
-        <button type="button" onClick={() => setFilter("All")}>All</button>
-        <button type="button" onClick={() => setFilter("Internship")}>Internship</button>
-        <button type="button" onClick={() => setFilter("Full-time")}>Full-time</button>
-        <button type="button" onClick={() => setFilter("Part-time")}>Part-time</button>
-      </div>
+      <FilterBar filter={filter} setFilter={setFilter} />
 
       {loading && <p>Loading opportunities...</p>}
       {error && <p>{error}</p>}
