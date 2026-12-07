@@ -1,4 +1,3 @@
-
 /* =========================================================
    CAMPUS CAREER HUB — COMPLETE UI DESIGN SYSTEM
    Palette: Charcoal / Forest Green / Crimson
@@ -129,9 +128,9 @@ select:focus-visible {
   color: #D65A55;
 }
 
-.section-heading > p,
-.recruiter-copy > p,
-.about-copy > p,
+.section-heading>p,
+.recruiter-copy>p,
+.about-copy>p,
 .contact-panel p {
   max-width: 570px;
   color: var(--muted);
@@ -144,7 +143,7 @@ select:focus-visible {
   text-align: center;
 }
 
-.centered-heading > p {
+.centered-heading>p {
   margin-inline: auto;
 }
 
@@ -336,7 +335,7 @@ select:focus-visible {
   position: absolute;
   z-index: 0;
   inset: 0;
-background-image: url("./assets/hero.png");
+  background-image: url("https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=2200&q=85");
   background-repeat: no-repeat;
   background-position: center 44%;
   background-size: cover;
@@ -351,19 +350,15 @@ background-image: url("./assets/hero.png");
   z-index: 1;
   inset: 0;
   background:
-    linear-gradient(
-      180deg,
+    linear-gradient(180deg,
       rgba(6, 17, 12, 0.57) 0%,
       rgba(6, 17, 12, 0.60) 38%,
       rgba(6, 17, 12, 0.82) 76%,
-      #06110C 100%
-    ),
-    linear-gradient(
-      90deg,
+      #06110C 100%),
+    linear-gradient(90deg,
       rgba(6, 17, 12, 0.72),
       rgba(6, 17, 12, 0.28),
-      rgba(6, 17, 12, 0.72)
-    );
+      rgba(6, 17, 12, 0.72));
 }
 
 .hero-content {
@@ -527,6 +522,7 @@ background-image: url("./assets/hero.png");
     opacity: 0.55;
     transform: scale(1.06);
   }
+
   to {
     opacity: 1;
     transform: scale(1.015);
@@ -538,6 +534,7 @@ background-image: url("./assets/hero.png");
     opacity: 0;
     transform: translateY(18px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -995,7 +992,7 @@ background-image: url("./assets/hero.png");
   font-size: 12px;
 }
 
-.directory-card > a {
+.directory-card>a {
   flex-shrink: 0;
   color: #F08078;
   font-size: 12px;
@@ -1179,7 +1176,7 @@ background-image: url("./assets/hero.png");
   margin-bottom: 0;
 }
 
-.contact-panel > .button {
+.contact-panel>.button {
   flex-shrink: 0;
 }
 
@@ -1244,7 +1241,7 @@ background-image: url("./assets/hero.png");
   line-height: 1.8;
 }
 
-.management-content > h3 {
+.management-content>h3 {
   margin: 0 0 16px;
   color: white;
   font-size: 19px;
@@ -1402,7 +1399,7 @@ background-image: url("./assets/hero.png");
   padding-bottom: 32px;
 }
 
-.footer-main > p {
+.footer-main>p {
   color: var(--muted);
   font-size: 12px;
 }
@@ -1740,6 +1737,7 @@ background-image: url("./assets/hero.png");
 /* Accessibility: respect reduced-motion preferences */
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -1747,5 +1745,103 @@ background-image: url("./assets/hero.png");
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* =========================================================
+   CAMPUS CAREER HUB — SECTION PHOTOGRAPHY OVERRIDES
+========================================================= */
+
+/* Hero: university campus */
+.hero-image-layer {
+  background-image: url("https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=2200&q=85");
+  background-position: center 45%;
+  background-size: cover;
+}
+
+/* How it works: students collaborating */
+.how-section {
+  background:
+    linear-gradient(rgba(6, 17, 12, 0.91), rgba(6, 17, 12, 0.94)),
+    url("https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1800&q=85")
+    center / cover no-repeat;
+}
+
+/* Career paths: modern learning environment */
+.career-paths {
+  background:
+    linear-gradient(rgba(6, 17, 12, 0.89), rgba(6, 17, 12, 0.94)),
+    url("https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1800&q=85")
+    center / cover no-repeat;
+}
+
+/* Jobs: professional workspace */
+.jobs-section {
+  background:
+    linear-gradient(rgba(6, 17, 12, 0.91), rgba(6, 17, 12, 0.95)),
+    url("https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1800&q=85")
+    center / cover no-repeat;
+}
+
+/* Recruiters: team collaboration */
+.recruiter-photo {
+  background-image:
+    linear-gradient(180deg, transparent 35%, rgba(6, 17, 12, 0.58)),
+    url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85");
+}
+
+/* About: students on campus */
+.about-photo {
+  background-image:
+    linear-gradient(180deg, transparent 35%, rgba(6, 17, 12, 0.48)),
+    url("https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=85");
+}
+
+/* Contact: collaborative professional environment */
+.contact-section {
+  background:
+    linear-gradient(rgba(6, 17, 12, 0.88), rgba(6, 17, 12, 0.94)),
+    url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1800&q=85")
+    center / cover no-repeat;
+}
+
+/* Keep cards readable above photographic backgrounds */
+.how-card,
+.path-card,
+.job-card {
+  background-color: rgba(10, 25, 16, 0.94);
+  backdrop-filter: blur(8px);
+}
+
+/* Animated crimson accent */
+.hero-section::after {
+  position: absolute;
+  z-index: 2;
+  right: -90px;
+  bottom: 45px;
+  width: 260px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #A31C1B, transparent);
+  content: "";
+  transform: rotate(-35deg);
+  animation: accentSweep 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes accentSweep {
+  from {
+    opacity: 0.35;
+    transform: translateX(-25px) rotate(-35deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(25px) rotate(-35deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-section::after {
+    animation: none;
   }
 }
