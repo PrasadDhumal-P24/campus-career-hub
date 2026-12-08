@@ -7,6 +7,7 @@ import {
   deleteOpportunity
 } from "./services/opportunityService";
 import "./App.css";
+import "./LandingHero.css";
 
 const initialForm = {
   title: "",
@@ -161,12 +162,17 @@ function App() {
     setFilter(type);
     scrollToSection("jobs");
   }
-
+  const companyCount = new Set(
+    opportunities
+      .map((item) => item.company?.trim().toLowerCase())
+      .filter(Boolean)
+  ).size;
   const featuredOpportunities = filteredOpportunities.slice(0, 3);
   const remainingOpportunities = filteredOpportunities.slice(3);
 
   return (
     <div className="site-shell">
+      {/* NAVIGATION */}
       {/* NAVIGATION */}
       <header className="site-header">
         <nav className="navbar container">
@@ -176,7 +182,8 @@ function App() {
             onClick={() => setMenuOpen(false)}
             aria-label="Campus Career Hub home"
           >
-            <span className="brand-mark">C</span>
+            <span className="brand-mark" aria-hidden="true">🎓</span>
+
             <span className="brand-name">
               Campus
               <strong>Career Hub</strong>
@@ -196,76 +203,111 @@ function App() {
           </button>
 
           <div className={`nav-links ${menuOpen ? "nav-open" : ""}`}>
-            <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
-            <a href="#jobs" onClick={() => setMenuOpen(false)}>Find Jobs</a>
-            <a href="#recruiters" onClick={() => setMenuOpen(false)}>For Recruiters</a>
-            <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
-            <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
+            <a className="nav-active" href="#home" onClick={() => setMenuOpen(false)}>
+              Home
+            </a>
+
+            <a href="#jobs" onClick={() => setMenuOpen(false)}>
+              Jobs <span className="nav-arrow">⌄</span>
+            </a>
+
+            <a href="#recruiters" onClick={() => setMenuOpen(false)}>
+              For Recruiters
+            </a>
+
+            <a href="#about" onClick={() => setMenuOpen(false)}>
+              About
+            </a>
+
+            <a href="#contact" onClick={() => setMenuOpen(false)}>
+              Contact
+            </a>
           </div>
 
           <a className="button button-small nav-cta" href="#jobs">
-            Browse Jobs <span aria-hidden="true">→</span>
+            Explore Jobs <span aria-hidden="true">→</span>
           </a>
         </nav>
       </header>
 
       <main>
         {/* HERO */}
+        {/* HERO */}
         <section className="hero-section" id="home">
-          <div className="hero-image-layer" />
-          <div className="hero-overlay" />
+          <div className="hero-image-layer" aria-hidden="true" />
+          <div className="hero-overlay" aria-hidden="true" />
 
           <div className="hero-content container">
+
             <span className="eyebrow hero-eyebrow">
               <span className="eyebrow-dot" />
-              YOUR CAREER. YOUR NEXT CHAPTER.
+              YOUR CAREER. OUR MISSION.
             </span>
 
             <h1>
-              Find Your Next <span>Opportunity.</span>
+              Campus <span>Career</span> Hub
             </h1>
 
             <p className="hero-tagline">
-              Connect <i /> Apply <i /> Grow
+              <span>Connect</span>
+              <i />
+              <span>Apply</span>
+              <i />
+              <span>Grow</span>
             </p>
 
             <p className="hero-description">
-              Explore internships and jobs, discover new career paths,
-              and take your next step with confidence.
+              Discover exciting job and internship opportunities
+              from companies across India.
             </p>
 
             <form className="hero-search" onSubmit={handleSearchSubmit}>
               <span className="search-symbol" aria-hidden="true">⌕</span>
+
               <input
                 type="search"
-                placeholder="Try “Frontend Developer” or “Pune”"
+                placeholder="Search jobs (e.g. Frontend Developer, Data Science...)"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label="Search by job title, company or location"
               />
+
               <button className="button search-button" type="submit">
-                Find Jobs <span aria-hidden="true">→</span>
+                Search Jobs <span aria-hidden="true">→</span>
               </button>
             </form>
 
-            <div className="hero-actions">
-              <a className="button hero-primary" href="#jobs">
-                Browse Opportunities
-              </a>
-              <a className="button button-outline hero-secondary" href="#recruiters">
-                I'm a Recruiter
-              </a>
+            <div className="hero-stats">
+
+              <div className="hero-stat">
+                <span className="hero-stat-icon" aria-hidden="true">▣</span>
+                <div>
+                  <strong>{opportunities.length}+</strong>
+                  <span>Job Opportunities</span>
+                </div>
+              </div>
+
+              <div className="hero-stat">
+                <span className="hero-stat-icon" aria-hidden="true">♟</span>
+                <div>
+                  <strong>{companyCount}+</strong>
+                  <span>Listed Companies</span>
+                </div>
+              </div>
+
+              <div className="hero-stat">
+                <span className="hero-stat-icon" aria-hidden="true">↗</span>
+                <div>
+                  <strong>3</strong>
+                  <span>Opportunity Types</span>
+                </div>
+              </div>
+
             </div>
 
-            <p className="hero-trust-line">
-              Opportunities for students, graduates and early-career talent.
-            </p>
           </div>
 
-          <div className="hero-bottom-label">
-            <span>START YOUR NEXT CHAPTER</span>
-            <span className="hero-line" />
-          </div>
+          <div className="hero-bottom-glow" aria-hidden="true" />
         </section>
 
         {/* HOW IT WORKS */}
