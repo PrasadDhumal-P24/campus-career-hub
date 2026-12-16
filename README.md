@@ -1,112 +1,92 @@
 # Campus Career Hub
 
-A full-stack web application for managing job and internship opportunities for college students.
+A full-stack job and internship platform for students and fresh graduates in India, covering many fields rather than only IT.
 
-## Overview
+## Features
 
-Campus Career Hub helps students explore and manage opportunities through a simple, responsive interface. Users can view available opportunities, filter them by type, and manage opportunity records.
+- Browse, search and filter opportunities by type, field, city and work mode (filters are kept in the URL)
+- Opportunity details with a link to the employer's own application page
+- Student pages: sign up and login, profile, saved opportunities
+- Recruiter pages: sign up and login, dashboard, post, edit and delete listings
+- Contact form stored in MongoDB
+- Responsive layout, keyboard friendly, respects reduced-motion settings
 
-## Current MVP Features
+## Tech stack
 
-- Create, view, update and delete opportunities
-- Filter by Internship, Full-time and Part-time
-- Form validation and error handling
-- Responsive user interface
-- MongoDB database integration
-
-## Tech Stack
-
-- **Frontend:** React, CSS, Fetch API, Vite
-- **Backend:** Node.js, Express.js, Mongoose
+- **Frontend:** React, React Router, Vite, custom CSS
+- **Backend:** Node.js, Express, Mongoose
 - **Database:** MongoDB
 
-## Project Structure
+## Project structure
 
 ```text
 campus-career-hub/
 ├── Client/
-│   ├── public/
-│   ├── src/
-│   │   ├── Components/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── package.json
-│   └── vite.config.js
-├── Server/
-│   ├── Model/
-│   │   └── Opportunity.js
-│   ├── .env.example
-│   ├── .gitignore
-│   ├── package.json
-│   └── server.js
-└── README.md
+│   └── src/
+│       ├── components/   Navbar, footer, cards, shared UI
+│       ├── context/      App data and auth state
+│       ├── data/         Constants and image sources
+│       ├── pages/        One file per page group
+│       ├── services/     API client and service modules
+│       └── utils/
+└── Server/
+    ├── config/           Database connection
+    ├── controllers/      Request handling
+    ├── middleware/       Error handling, id validation
+    ├── Model/            Mongoose models
+    ├── routes/           API routes
+    ├── seed/             Optional demo data
+    └── server.js
 ```
 
-## Getting Started
+## Getting started
 
-### Prerequisites
+Requires Node.js and a MongoDB connection string (local or Atlas).
 
-- Node.js and npm
-- MongoDB running locally
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/PrasadDhumal-P24/campus-career-hub.git
-cd campus-career-hub
-```
-
-### 2. Configure and start the backend
+### Backend
 
 ```bash
 cd Server
 npm install
 ```
 
-Create a `.env` file inside the `Server` directory using `.env.example` as a reference. Add your own MongoDB connection string.
-
-```env
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/campusCareerHub
-```
-
-Start the backend:
+Create `Server/.env` from `Server/.env.example`, then:
 
 ```bash
-node server.js
+npm run dev
+# optional demo listings (clearly marked as demo)
+npm run seed
 ```
 
-### 3. Start the frontend
-
-Open a second terminal from the repository root:
+### Frontend
 
 ```bash
 cd Client
 npm install
+```
+
+Create `Client/.env` from `Client/.env.example`, then:
+
+```bash
 npm run dev
 ```
 
-Open the local URL shown by Vite.
-
-## API Endpoints
+## API
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/opportunities` | Fetch all opportunities |
+| GET | `/api/health` | Health check |
+| GET | `/api/opportunities` | List opportunities. Optional filters: `type`, `domain`, `mode`, `location`, `q`, `limit` |
+| GET | `/api/opportunities/:id` | Get one opportunity |
 | POST | `/api/opportunities` | Create an opportunity |
 | PATCH | `/api/opportunities/:id` | Update an opportunity |
 | DELETE | `/api/opportunities/:id` | Delete an opportunity |
+| POST | `/api/contact` | Store a contact message |
 
-## Project Status
+## Status
 
-**Portfolio MVP in development.** The current version demonstrates opportunity CRUD, filtering and React–Express–MongoDB integration. Authentication, recruiter features, live job feeds and deployment are planned future work.
+Portfolio project in development.
 
-## Future Improvements
-
-- Student and recruiter authentication
-- Student profiles and recruiter dashboard
-- Verified opportunity listings
-- Resume analysis and AI-based job recommendations
-- Application tracking
+- Working: opportunity CRUD with validation, search and filters, contact form, security headers, rate limiting, restricted CORS
+- In demo mode: student and recruiter sign-in and saved opportunities run in the browser until backend authentication is added
+- Planned: JWT authentication, role-based access for writes, listing ownership, saved opportunities in the database, deployment

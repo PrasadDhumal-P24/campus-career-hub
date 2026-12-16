@@ -1,150 +1,54 @@
-const express = require("express");
-const mongoose = require("mongoose");
-const cors = require("cors");
-const Opportunity = require("./Model/Opportunity");
 require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
+
+const connectDB = require("./config/db");
+const opportunityRoutes = require("./routes/opportunityRoutes");
+const contactRoutes = require("./routes/contactRoutes");
+const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Comma separated list of allowed frontend origins
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173,http://127.0.0.1:5173")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
 // Middleware
-app.use(cors());
-app.use(express.json());
+app.disable("x-powered-by");
+app.use(helmet());
+app.use(cors({
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
+app.use(express.json({ limit: "10kb" }));
+app.use("/api", rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: "Too many requests. Please try again later." }
+}));
 
-// GET API
-app.get("/api/opportunities", async (req, res) => {
-    try {
-        const opportunities = await Opportunity.find();
-        res.status(200).json({
-            count: opportunities.length,
-            opportunities
-        });
-    } catch (error) {
-        res.status(500).json({
-            message: "Failed to fetch opportunities",
-            error: error.message
-        });
-    }
-});
+// Routes
+app.get("/api/health", (req, res) => res.status(200).json({ status: "ok" }));
+app.use("/api/opportunities", opportunityRoutes);
+app.use("/api/contact", contactRoutes);
+// Add future routes here, e.g. app.use("/api/auth", authRoutes);
 
-// POST API - Save Opportunity in MongoDB
-app.post("/api/opportunities", async (req, res) => {
-    try {
-        const {
-            title,
-            company,
-            type,
-            location,
-            deadline,
-            link
-        } = req.body;
-
-        const newOpportunity = new Opportunity({
-            title,
-            company,
-            type,
-            location,
-            deadline,
-            link
-        });
-
-        const savedOpportunity = await newOpportunity.save();
-
-        res.status(201).json({
-            message: "Opportunity saved successfully!",
-            opportunity: savedOpportunity
-        });
-    } catch (error) {
-        res.status(400).json({
-            message: "Failed to save opportunity",
-            error: error.message
-        });
-    }
-});
-
-// PATCH API - Update Opportunity in MongoDB
-app.patch("/api/opportunities/:id", async (req, res) => {
-    try {
-        const allowedFields = [
-            "title",
-            "company",
-            "type",
-            "location",
-            "deadline",
-            "link"
-        ];
-
-        const updates = {};
-
-        for (const field of allowedFields) {
-            if (req.body[field] !== undefined) {
-                updates[field] = req.body[field];
-            }
-        }
-
-        if (Object.keys(updates).length === 0) {
-            return res.status(400).json({
-                message: "No valid fields provided for update"
-            });
-        }
-
-        const updatedOpportunity =
-            await Opportunity.findByIdAndUpdate(
-                req.params.id,
-                updates,
-                {
-                    new: true,
-                    runValidators: true
-                }
-            );
-
-        if (!updatedOpportunity) {
-            return res.status(404).json({
-                message: "Opportunity not found"
-            });
-        }
-
-        res.status(200).json({
-            message: "Opportunity updated successfully",
-            opportunity: updatedOpportunity
-        });
-    } catch (error) {
-        res.status(400).json({
-            message: "Failed to update opportunity",
-            error: error.message
-        });
-    }
-});
-
-// DELETE API - Delete Opportunity from MongoDB
-app.delete("/api/opportunities/:id", async (req, res) => {
-    try {
-        const deletedOpportunity = await Opportunity.findByIdAndDelete(req.params.id);
-
-        if (!deletedOpportunity) {
-            return res.status(404).json({
-                message: "Opportunity not found"
-            });
-        }
-
-        res.status(200).json({
-            message: "Opportunity deleted successfully",
-            opportunity: deletedOpportunity
-        });
-    } catch (error) {
-        res.status(400).json({
-            message: "Failed to delete opportunity",
-            error: error.message
-        });
-    }
-});
+app.use(notFound);
+app.use(errorHandler);
 
 // MongoDB connection and server start
 async function startServer() {
     try {
-        await mongoose.connect(process.env.MONGO_URI);
-        console.log("MongoDB connected successfully!");
-
+        await connectDB();
         app.listen(PORT, () => {
             console.log(`Server running at http://localhost:${PORT}`);
         });
@@ -154,4 +58,8 @@ async function startServer() {
     }
 }
 
-startServer();
+if (require.main === module) {
+    startServer();
+}
+
+module.exports = app;

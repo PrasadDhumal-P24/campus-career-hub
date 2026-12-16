@@ -24,3 +24,9 @@ dist-ssr
 *.sw?
 
 .env
+
+
+
+.DS_Store
+Thumbs.db
+*.log
