@@ -57,6 +57,9 @@ const opportunitySchema = new mongoose.Schema({
     eligibility: { type: String, trim: true, maxlength: 300 },
     description: { type: String, trim: true, maxlength: 2000 },
 
+    // Recruiter who created the listing (set by the server, never by the client)
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", index: true },
+
     // Set only by the seed script, never by the public API
     isDemo: { type: Boolean, default: false }
 }, {

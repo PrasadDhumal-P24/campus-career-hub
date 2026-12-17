@@ -9,8 +9,8 @@ export function SaveButton({ id }) {
   const location = useLocation();
   const saved = savedIds.includes(id);
 
-  function handleClick() {
-    if (!toggleSaved(id)) navigate("/student/login", { state: { from: location.pathname + location.search } });
+  async function handleClick() {
+    if (!(await toggleSaved(id))) navigate("/student/login", { state: { from: location.pathname + location.search } });
   }
 
   return (

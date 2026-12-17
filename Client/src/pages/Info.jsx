@@ -19,7 +19,7 @@ export function Recruiters() {
             <Reveal key={title} delay={index * 100}><div className="card"><h3>{title}</h3><p className="muted">{text}</p></div></Reveal>
           ))}
         </div>
-        <p className="muted">Recruiter accounts and company verification are still being built. The dashboard currently manages all listings.</p>
+        <p className="muted">Recruiters manage only their own listings. Company verification is not available yet.</p>
         <div className="row">
           <Button to="/recruiter/dashboard">Open dashboard</Button>
           <Button to="/recruiter/post" variant="ghost">Post an opportunity</Button>

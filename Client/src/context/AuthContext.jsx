@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { authService } from "../services/authService";
+import { UNAUTHORIZED_EVENT } from "../services/http";
 
 const AuthContext = createContext(null);
 
@@ -19,17 +20,35 @@ export function AuthProvider({ children }) {
     return user;
   }, []);
 
+  const logout = useCallback(() => {
+    authService.logout();
+    setStudent(null);
+    setRecruiter(null);
+  }, []);
+
+  // On first load, confirm the saved session with the server
+  useEffect(() => {
+    const role = student ? "student" : recruiter ? "recruiter" : null;
+    if (!role) return;
+    authService.refresh().then((user) => apply(user.role, user)).catch(() => {
+      // 401s are handled by the unauthorized event below. Network errors keep the session.
+    });
+    // run once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The API said the token is invalid or expired
+  useEffect(() => {
+    window.addEventListener(UNAUTHORIZED_EVENT, logout);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, logout);
+  }, [logout]);
+
   const login = useCallback(async (role, credentials) => apply(role, await authService.login(role, credentials)), [apply]);
   const register = useCallback(async (role, details) => apply(role, await authService.register(role, details)), [apply]);
   const updateProfile = useCallback(async (patch) => {
     const user = await authService.updateProfile(patch);
     return apply(user.role, user);
   }, [apply]);
-  const logout = useCallback(() => {
-    authService.logout();
-    setStudent(null);
-    setRecruiter(null);
-  }, []);
 
   const value = useMemo(
     () => ({ student, recruiter, login, register, updateProfile, logout }),

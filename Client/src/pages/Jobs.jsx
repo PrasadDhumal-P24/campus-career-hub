@@ -1,33 +1,37 @@
 import { useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { useApp } from "../context/AppContext";
 import { DOMAINS, IMG, MODES, TYPES } from "../data/constants";
+import { useAsync, useDebounce } from "../hooks/useAsync";
+import { getOpportunities, getOpportunity, getOpportunityFilters } from "../services/opportunityService";
 import { formatDate, isOpen } from "../utils/format";
 import { JobCard, SaveButton } from "../components/JobCard";
 import { Badge, Button, Empty, LoadState, Modal, PageHero, SearchBar, Select } from "../components/UI";
 
 const KEYS = ["q", "type", "domain", "location", "mode"];
+const PAGE_SIZE = 12;
 
 export function Jobs() {
-  const { opportunities, loading, error, reload } = useApp();
   const [params, setParams] = useSearchParams();
   const filters = Object.fromEntries(KEYS.map((key) => [key, params.get(key) || ""]));
+  const page = Math.max(parseInt(params.get("page"), 10) || 1, 1);
+  const query = useDebounce(filters.q.trim());
 
-  const setFilter = (key, value) => {
+  const results = useAsync(
+    () => getOpportunities({ q: query, type: filters.type, domain: filters.domain, location: filters.location, mode: filters.mode, page, limit: PAGE_SIZE }),
+    [query, filters.type, filters.domain, filters.location, filters.mode, page]
+  );
+  const meta = useAsync(getOpportunityFilters, []);
+
+  const update = (changes) => {
     const next = new URLSearchParams(params);
-    if (value) next.set(key, value); else next.delete(key);
+    Object.entries(changes).forEach(([key, value]) => { if (value) next.set(key, value); else next.delete(key); });
     setParams(next, { replace: true });
   };
+  // Changing a filter always goes back to page 1
+  const setFilter = (key, value) => update({ [key]: value, page: "" });
 
-  const cities = [...new Set(opportunities.map((job) => job.location).filter((city) => city && city !== "Not specified"))].sort();
-  const query = filters.q.trim().toLowerCase();
-  const list = opportunities.filter((job) =>
-    (!filters.type || job.type === filters.type) &&
-    (!filters.domain || job.domain === filters.domain) &&
-    (!filters.location || job.location === filters.location) &&
-    (!filters.mode || job.mode === filters.mode) &&
-    (!query || [job.title, job.company, job.domain, job.location, job.eligibility].filter(Boolean).join(" ").toLowerCase().includes(query))
-  );
+  const data = results.data;
+  const items = data?.opportunities || [];
 
   return (
     <>
@@ -37,20 +41,29 @@ export function Jobs() {
         <div className="filters">
           <Select label="Type" value={filters.type} onChange={(v) => setFilter("type", v)} options={TYPES} />
           <Select label="Field" value={filters.domain} onChange={(v) => setFilter("domain", v)} options={DOMAINS} />
-          <Select label="City" value={filters.location} onChange={(v) => setFilter("location", v)} options={cities} />
+          <Select label="City" value={filters.location} onChange={(v) => setFilter("location", v)} options={meta.data?.locations || []} />
           <Select label="Work mode" value={filters.mode} onChange={(v) => setFilter("mode", v)} options={MODES} />
           <Button variant="ghost sm" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>
         </div>
-        <LoadState loading={loading} error={error} onRetry={reload} />
-        {!loading && !error && (
+        <LoadState loading={results.loading && !data} error={results.error} onRetry={results.reload} />
+        {!results.error && data && (
           <>
-            <p className="muted" aria-live="polite">{list.length} of {opportunities.length} listings shown</p>
-            {list.length ? (
-              <div className="grid3">{list.map((job) => <JobCard key={job._id} job={job} />)}</div>
+            <p className="muted" aria-live="polite">
+              {data.total} {data.total === 1 ? "listing" : "listings"} found{data.pages > 1 ? ` · Page ${data.page} of ${data.pages}` : ""}
+            </p>
+            {items.length ? (
+              <div className="grid3">{items.map((job) => <JobCard key={job._id} job={job} />)}</div>
             ) : (
               <Empty title="No matching opportunities" text="Try fewer filters or a different keyword.">
                 <Button onClick={() => setParams({}, { replace: true })}>Clear all filters</Button>
               </Empty>
+            )}
+            {data.pages > 1 && (
+              <nav className="row pager" aria-label="Pagination">
+                <Button variant="ghost sm" disabled={data.page <= 1} onClick={() => update({ page: data.page > 2 ? String(data.page - 1) : "" })}>Previous</Button>
+                <span className="muted">Page {data.page} of {data.pages}</span>
+                <Button variant="ghost sm" disabled={data.page >= data.pages} onClick={() => update({ page: String(data.page + 1) })}>Next</Button>
+              </nav>
             )}
           </>
         )}
@@ -62,16 +75,15 @@ export function Jobs() {
 
 export function JobDetail() {
   const { id } = useParams();
-  const { opportunities, loading, error, reload } = useApp();
   const [infoOpen, setInfoOpen] = useState(false);
-  const job = opportunities.find((item) => item._id === id);
+  const { data: job, loading, error, reload } = useAsync(() => getOpportunity(id), [id]);
 
   if (!job) {
     return (
       <div className="wrap sec">
-        {loading || error ? <LoadState loading={loading} error={error} onRetry={reload} /> : (
+        {error && /not found|invalid/i.test(error) ? (
           <Empty title="Opportunity not found" text="It may have been removed."><Button to="/jobs">Back to jobs</Button></Empty>
-        )}
+        ) : <LoadState loading={loading} error={error} onRetry={reload} />}
       </div>
     );
   }

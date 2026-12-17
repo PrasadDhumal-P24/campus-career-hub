@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useApp } from "../context/AppContext";
+import { Link, useNavigate } from "react-router-dom";
 import { DOMAINS, IMG } from "../data/constants";
-import { Link } from "react-router-dom";
+import { useAsync } from "../hooks/useAsync";
+import { getOpportunities } from "../services/opportunityService";
 import { JobCard } from "../components/JobCard";
 import { Button, LoadState, Photo, Reveal, SearchBar } from "../components/UI";
 
@@ -19,9 +19,9 @@ const CATEGORIES = [
 ];
 
 export default function Home() {
-  const { opportunities, loading, error, reload } = useApp();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+  const featured = useAsync(() => getOpportunities({ limit: 3 }), []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
@@ -36,6 +36,7 @@ export default function Home() {
   }, []);
 
   const goSearch = () => navigate(query.trim() ? `/jobs?q=${encodeURIComponent(query.trim())}` : "/jobs");
+  const items = featured.data?.opportunities || [];
 
   return (
     <>
@@ -82,10 +83,10 @@ export default function Home() {
       </section>
 
       <section className="sec wrap">
-        <Reveal><h2>Featured opportunities</h2></Reveal>
-        <LoadState loading={loading} error={error} onRetry={reload} />
-        {!loading && !error && (opportunities.length ? (
-          <div className="grid3">{opportunities.slice(0, 3).map((job) => <JobCard key={job._id} job={job} />)}</div>
+        <Reveal><h2>Latest opportunities</h2></Reveal>
+        <LoadState loading={featured.loading && !featured.data} error={featured.error} onRetry={featured.reload} />
+        {!featured.error && featured.data && (items.length ? (
+          <div className="grid3">{items.map((job) => <JobCard key={job._id} job={job} />)}</div>
         ) : (
           <p className="muted">No listings yet. New opportunities will appear here.</p>
         ))}

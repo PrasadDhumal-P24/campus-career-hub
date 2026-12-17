@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useApp } from "../context/AppContext";
-import { AUTH_IS_MOCK } from "../services/authService";
 import { IMG } from "../data/constants";
 import { isEmail, isStrongPassword } from "../utils/format";
 import { Field, Photo } from "../components/UI";
@@ -50,7 +49,7 @@ export default function Auth({ role, mode }) {
       <div className="imgcard tall">
         <Photo src={role === "student" ? IMG.professional : IMG.team} alt={role === "student" ? "Confident young professional" : "Recruiter team in discussion"} />
         <div className="shade" />
-        <div className="cap"><h2>{label} {isRegister ? "registration" : "login"}</h2><p>{AUTH_IS_MOCK ? "Demo sign-in: any valid email and a password like demo1234 works. Real accounts arrive with the backend." : "Use your account details."}</p></div>
+        <div className="cap"><h2>{label} {isRegister ? "registration" : "login"}</h2><p>{isRegister ? "Passwords need 8+ characters with a letter and a number." : "Use the email and password you registered with."}</p></div>
       </div>
       <form className="card form" onSubmit={submit} noValidate>
         {location.state?.from && <span className="badge">Please log in to continue</span>}

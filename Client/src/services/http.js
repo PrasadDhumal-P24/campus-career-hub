@@ -2,12 +2,13 @@ import API_BASE_URL from "./api";
 
 const TOKEN_KEY = "cch_token";
 
-// Auth token storage. Empty until the backend /api/auth routes exist.
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),
   set: (token) => localStorage.setItem(TOKEN_KEY, token),
   clear: () => localStorage.removeItem(TOKEN_KEY)
 };
+
+export const UNAUTHORIZED_EVENT = "cch:unauthorized";
 
 // One place for every API call: base URL, JSON, auth header and error handling.
 export async function request(path, { method = "GET", body } = {}) {
@@ -36,6 +37,10 @@ export async function request(path, { method = "GET", body } = {}) {
   }
 
   if (!response.ok) {
+    // An expired or invalid session: let the app log the user out
+    if (response.status === 401 && token && !path.startsWith("/api/auth/login")) {
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    }
     const error = new Error(data?.message || `Request failed (${response.status})`);
     error.status = response.status;
     error.details = data?.errors;

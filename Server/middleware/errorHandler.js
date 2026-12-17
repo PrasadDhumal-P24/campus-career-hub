@@ -12,6 +12,12 @@ function errorHandler(err, req, res, next) {
         );
         return res.status(400).json({ message: Object.values(errors)[0], errors });
     }
+    if (err.code === 11000) {
+        const field = Object.keys(err.keyPattern || {})[0];
+        return res.status(409).json({
+            message: field === "email" ? "An account with this email already exists" : "This record already exists"
+        });
+    }
     if (err.name === "CastError") {
         return res.status(400).json({ message: `Invalid value for ${err.path}` });
     }

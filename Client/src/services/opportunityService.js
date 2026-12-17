@@ -2,8 +2,24 @@ import { request } from "./http";
 
 const BASE = "/api/opportunities";
 
-export async function getOpportunities() {
-  const data = await request(BASE);
+function toQuery(params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") query.set(key, value);
+  });
+  const text = query.toString();
+  return text ? `?${text}` : "";
+}
+
+// Returns { opportunities, total, page, pages, limit, count }
+export const getOpportunities = (params) => request(`${BASE}${toQuery(params)}`);
+
+export async function getOpportunityFilters() {
+  return request(`${BASE}/filters`);
+}
+
+export async function getMyOpportunities() {
+  const data = await request(`${BASE}/mine`);
   return data.opportunities;
 }
 

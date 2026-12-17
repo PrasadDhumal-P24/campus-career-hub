@@ -3,10 +3,13 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
 
 const connectDB = require("./config/db");
+const { getSecret } = require("./utils/token");
+const { apiLimiter } = require("./middleware/rateLimiters");
+const authRoutes = require("./routes/authRoutes");
 const opportunityRoutes = require("./routes/opportunityRoutes");
+const savedRoutes = require("./routes/savedRoutes");
 const contactRoutes = require("./routes/contactRoutes");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
@@ -19,6 +22,9 @@ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173,http://
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+// Needed on hosts like Render so rate limiting sees the real client IP
+if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
+
 // Middleware
 app.disable("x-powered-by");
 app.use(helmet());
@@ -28,19 +34,14 @@ app.use(cors({
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
 app.use(express.json({ limit: "10kb" }));
-app.use("/api", rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 300,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { message: "Too many requests. Please try again later." }
-}));
+app.use("/api", apiLimiter);
 
 // Routes
 app.get("/api/health", (req, res) => res.status(200).json({ status: "ok" }));
+app.use("/api/auth", authRoutes);
 app.use("/api/opportunities", opportunityRoutes);
+app.use("/api/saved", savedRoutes);
 app.use("/api/contact", contactRoutes);
-// Add future routes here, e.g. app.use("/api/auth", authRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
@@ -48,12 +49,13 @@ app.use(errorHandler);
 // MongoDB connection and server start
 async function startServer() {
     try {
+        getSecret(); // fail early if JWT_SECRET is missing
         await connectDB();
         app.listen(PORT, () => {
             console.log(`Server running at http://localhost:${PORT}`);
         });
     } catch (error) {
-        console.error("MongoDB connection failed!", error.message);
+        console.error("Server failed to start:", error.message);
         process.exit(1);
     }
 }
