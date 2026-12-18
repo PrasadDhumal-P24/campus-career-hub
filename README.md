@@ -121,3 +121,32 @@ Portfolio project in development.
 
 - Working: authentication and roles, opportunity CRUD with ownership, search, filters and pagination, saved opportunities, student profile, contact form, automated API tests
 - Planned: deployment, CI, richer recruiter tools
+
+## Run from the repo root
+
+```bash
+npm run install:all   # installs Server and Client packages
+npm run dev:server    # backend on http://localhost:5000
+npm run dev:client    # frontend on http://localhost:5173
+npm test              # backend API tests
+```
+
+## Deployment
+
+The frontend is a static Vite app (Vercel). The backend is an Express server (Render, Railway or any Node host) that talks to MongoDB Atlas.
+
+### 1. Backend (Render)
+
+1. New Web Service from this GitHub repo, **Root Directory** `Server`.
+2. Build command `npm install`, start command `npm start`.
+3. Environment variables: `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `NODE_ENV=production`, and `CLIENT_URL` (your Vercel URL, no trailing slash).
+4. In MongoDB Atlas, allow the host in **Network Access**.
+5. Check `https://<your-backend>/api/health` returns `{"status":"ok"}`.
+
+### 2. Frontend (Vercel)
+
+1. Import the repo, **Root Directory** `Client`, framework preset Vite.
+2. Environment variable `VITE_API_BASE_URL` = your backend URL (no trailing slash). It is baked in at build time, so redeploy after changing it.
+3. `Client/vercel.json` already rewrites all routes to `index.html`, so page refreshes on `/jobs` and similar routes work.
+
+Never commit `.env` files or paste secrets into issues or chats.

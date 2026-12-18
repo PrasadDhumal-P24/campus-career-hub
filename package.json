@@ -1,0 +1,13 @@
+{
+  "name": "campus-career-hub",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Full-stack job and internship platform for students in India",
+  "scripts": {
+    "install:all": "npm --prefix Server install && npm --prefix Client install",
+    "dev:server": "npm --prefix Server run dev",
+    "dev:client": "npm --prefix Client run dev",
+    "build": "npm --prefix Client run build",
+    "test": "npm --prefix Server test"
+  }
+}

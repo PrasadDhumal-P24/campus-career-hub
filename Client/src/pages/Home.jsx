@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { DOMAINS, IMG } from "../data/constants";
+import { DOMAINS, IMG, TYPES } from "../data/constants";
 import { useAsync } from "../hooks/useAsync";
 import { getOpportunities } from "../services/opportunityService";
 import { JobCard } from "../components/JobCard";
@@ -18,6 +18,38 @@ const CATEGORIES = [
   ["Part-time", "Part-time Roles", "Earn while you study, on flexible hours.", IMG.desk, "Person working at a desk"]
 ];
 
+const ICONS = {
+  jobs: <path d="M3 8h18v11H3zM9 8V5h6v3M3 13h18" />,
+  fields: <path d="m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5" />,
+  types: <path d="M4 5h16v4H4zM4 11h16v4H4zM4 17h10" />
+};
+
+function StatIcon({ name }) {
+  return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{ICONS[name]}</svg>;
+}
+
+// Counts up to `value` once; shows a dash until the number is known.
+function CountUp({ value }) {
+  const [shown, setShown] = useState(0);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  useEffect(() => {
+    if (typeof value !== "number" || reduced) return undefined;
+    const start = performance.now();
+    let frame;
+    const tick = (now) => {
+      const progress = Math.min((now - start) / 1200, 1);
+      setShown(Math.round(value * (1 - (1 - progress) ** 3)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value, reduced]);
+
+  if (typeof value !== "number") return <>–</>;
+  return <>{reduced ? value : shown}</>;
+}
+
 export default function Home() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -25,11 +57,11 @@ export default function Home() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const layer = document.querySelector(".hero .photo");
+    const layer = document.querySelector(".hero-media");
     let frame;
     const onScroll = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => { if (layer) layer.style.marginTop = `${window.scrollY * 0.2}px`; });
+      frame = requestAnimationFrame(() => { if (layer) layer.style.transform = `translateY(${Math.min(window.scrollY * 0.15, 80)}px)`; });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
@@ -37,23 +69,40 @@ export default function Home() {
 
   const goSearch = () => navigate(query.trim() ? `/jobs?q=${encodeURIComponent(query.trim())}` : "/jobs");
   const items = featured.data?.opportunities || [];
+  const stats = [
+    ["jobs", featured.data?.total, "Opportunities listed"],
+    ["fields", DOMAINS.length, "Career fields"],
+    ["types", TYPES.length, "Opportunity types"]
+  ];
 
   return (
     <>
       <section className="hero">
-        <Photo src={IMG.hero} alt="Graduating students celebrating together on campus" />
-        <div className="shade" />
+        <div className="hero-media">
+          <img className="hero-img" src={IMG.hero} alt="Smiling students walking across a college campus" width="767" height="732" fetchPriority="high" decoding="async" />
+        </div>
+        <span className="hero-glow" aria-hidden="true" />
+        <span className="hero-slash" aria-hidden="true" />
         <div className="hero-in">
-          <p className="eyebrow">Opportunities for students across India</p>
-          <h1>Campus Career Hub</h1>
-          <p className="tag">Connect. Apply. Grow.</p>
+          <p className="pill"><span className="dot" aria-hidden="true" />Your career. Our mission.</p>
+          <h1>Campus <em>Career Hub</em></h1>
+          <p className="tag">Connect <i aria-hidden="true">•</i> Apply <i aria-hidden="true">•</i> Grow</p>
           <p className="lead">Find internships, jobs and part-time roles in every field, not just IT. Search, save and explore opportunities.</p>
           <SearchBar value={query} onChange={setQuery} onSubmit={goSearch} />
           <div className="row">
             <Button to="/jobs">Explore Jobs</Button>
             <Button to="/recruiters" variant="ghost">For Recruiters</Button>
           </div>
+          <ul className="hero-stats">
+            {stats.map(([icon, value, label]) => (
+              <li key={label}>
+                <StatIcon name={icon} />
+                <span><strong><CountUp value={value} /></strong>{label}</span>
+              </li>
+            ))}
+          </ul>
         </div>
+        <p className="hero-kick">Kickstart your career journey</p>
       </section>
 
       <section className="sec wrap">

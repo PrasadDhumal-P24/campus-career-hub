@@ -10,7 +10,7 @@ const photo = (id, width = 1600) =>
 
 // Royalty-free Unsplash photos. If one looks wrong, replace its id here.
 export const IMG = {
-  hero: photo("1523050854058-8df90110c9f1", 2200),
+  hero: "/images/hero.webp", // local file in Client/public/images (fast, never breaks)
   students: photo("1522202176988-66273c2fd55f"),
   campus: photo("1541339907198-e08756dedf3f"),
   team: photo("1521737604893-d14cc237f11d"),

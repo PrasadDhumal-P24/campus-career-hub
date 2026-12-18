@@ -5,6 +5,16 @@ import { useApp } from "../context/AppContext";
 
 const LINKS = [["/", "Home"], ["/jobs", "Jobs"], ["/recruiters", "For Recruiters"], ["/about", "About"], ["/contact", "Contact"]];
 
+function CapIcon() {
+  return (
+    <svg className="brand-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <path d="M16 4 2 11l14 7 14-7-14-7Z" fill="currentColor" />
+      <path d="M8 15.5v5.2c0 1.7 3.6 3.8 8 3.8s8-2.1 8-3.8v-5.2l-8 4-8-4Z" fill="currentColor" opacity=".85" />
+      <path d="M28 12.5v8" stroke="#e0564f" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function Navbar() {
   const { student, recruiter, logout } = useAuth();
   const { notify } = useApp();
@@ -20,7 +30,7 @@ export function Navbar() {
   return (
     <header className="nav">
       <div className="wrap bar">
-        <Link to="/" className="brand" aria-label="Campus Career Hub home">Campus<span>Career</span>Hub</Link>
+        <Link to="/" className="brand" aria-label="Campus Career Hub home"><CapIcon />Campus<span>Career</span>Hub</Link>
         <button className="burger" type="button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
           {open ? "Close" : "Menu"}
         </button>
