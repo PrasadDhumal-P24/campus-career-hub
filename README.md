@@ -1,96 +1,133 @@
 # Campus Career Hub
 
-A full-stack job and internship platform for students and fresh graduates in India, covering many fields rather than only IT.
+Campus Career Hub is a full-stack job and internship discovery platform for students and fresh graduates in India. It supports opportunities across multiple career domains, not only IT.
+
+## Live deployments
+
+- **Frontend:** https://campus-career-hub-one.vercel.app
+- **Backend health:** https://campus-career-hub-api.vercel.app/api/health
+- **Public opportunities API:** https://campus-career-hub-api.vercel.app/api/opportunities
+
+The project is deployed as two Vercel projects from this monorepo: a Vite frontend rooted at `Client` and an Express serverless API rooted at `Server`. MongoDB Atlas stores application data.
 
 ## Features
 
-- Browse, search and filter opportunities by type, field, city and work mode (filters are kept in the URL)
-- Opportunity details with a link to the employer's own application page
-- Student pages: sign up and login, profile, saved opportunities (stored in the database)
-- Recruiter pages: sign up and login, dashboard, post, edit and delete listings
-- Contact form stored in MongoDB
-- Responsive layout, keyboard friendly, respects reduced-motion settings
+- Browse, search and filter opportunities by type, domain, city and work mode; filters are reflected in the URL.
+- Open opportunity details and continue to the employer's original application page.
+- Student registration/login, profile management and saved opportunities.
+- Recruiter registration/login, dashboard, and create/read/update/delete operations for owned listings.
+- Contact form with server-side validation and MongoDB persistence.
+- Responsive navigation, keyboard-friendly controls, loading/error/empty states and reduced-motion support.
+- Clearly labelled sample opportunities for demonstration; these are not verified live vacancies.
 
-## Tech stack
+## Technology stack
 
-- **Frontend:** React, React Router, Vite, custom CSS
-- **Backend:** Node.js, Express, Mongoose
-- **Database:** MongoDB
+- **Frontend:** React, React Router, Vite and custom CSS.
+- **Backend:** Node.js, Express 5 and Mongoose.
+- **Database:** MongoDB Atlas.
+- **Hosting:** Vercel (frontend and serverless API).
 
-## Project structure
+## Repository structure
 
 ```text
 campus-career-hub/
 ├── Client/
-│   └── src/
-│       ├── components/   Navbar, footer, cards, shared UI
-│       ├── context/      App data and auth state
-│       ├── data/         Constants and image sources
-│       ├── pages/        One file per page group
-│       ├── services/     API client and service modules
-│       └── utils/
-└── Server/
-    ├── config/           Database connection
-    ├── controllers/      Request handling
-    ├── middleware/       Error handling, id validation
-    ├── Model/            Mongoose models
-    ├── routes/           API routes
-    ├── seed/             Optional demo data
-    └── server.js
+│   ├── public/images/       Static image assets
+│   ├── src/components/      Navbar, footer, cards and shared UI
+│   ├── src/context/         Authentication and app state
+│   ├── src/data/            Opportunity filters and image sources
+│   ├── src/hooks/           Async data and debounce hooks
+│   ├── src/pages/           Home, jobs, auth, student, recruiter and info pages
+│   ├── src/services/        API client and feature services
+│   ├── src/utils/           Formatting and validation helpers
+│   └── vercel.json          SPA route rewrites and asset caching
+├── Server/
+│   ├── api/                 Vercel serverless entry point
+│   ├── config/              MongoDB connection
+│   ├── controllers/         API request handlers
+│   ├── middleware/          Auth, validation, rate limits and errors
+│   ├── Model/               Mongoose models
+│   ├── routes/              REST API routes
+│   ├── seed/                Optional demo-data scripts
+│   ├── tests/               Automated API tests
+│   └── server.js            Express application
+└── README.md
 ```
 
-## Getting started
+## Run locally
 
-Requires Node.js and a MongoDB connection string (local or Atlas).
+Use a current Node.js LTS release.
 
-### Backend
+### 1. Backend
 
 ```bash
 cd Server
 npm install
 ```
 
-Create `Server/.env` from `Server/.env.example` and fill in `MONGO_URI` and `JWT_SECRET`. Generate a secret with:
+Create `Server/.env` from `Server/.env.example` and set:
+
+- `MONGO_URI`: local MongoDB or Atlas connection string.
+- `JWT_SECRET`: a long random signing secret (at least 16 characters; use a stronger random value for real deployments).
+- `JWT_EXPIRES_IN`: optional token lifetime (defaults to `7d`).
+- `CLIENT_URL`: comma-separated allowed frontend origins.
+
+Generate a random JWT secret locally:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Then:
+Start the API:
 
 ```bash
 npm run dev
-# optional demo listings (clearly marked as demo)
+```
+
+Optional demo data (only outside production):
+
+```bash
 npm run seed
-# give listings that have no owner to a recruiter account
+```
+
+The seed script is idempotent and marks all sample records as demo listings. To assign ownerless demo listings to a recruiter account, register that recruiter first, then run:
+
+```bash
 npm run claim -- recruiter@example.com
 ```
 
-### Frontend
+### 2. Frontend
 
 ```bash
 cd Client
 npm install
 ```
 
-Create `Client/.env` from `Client/.env.example`, then:
+Create `Client/.env` from `Client/.env.example`. For local development, set `VITE_API_BASE_URL=http://localhost:5000`, then run:
 
 ```bash
 npm run dev
 ```
 
-### Tests
+### 3. Tests and build
+
+Backend API tests use an in-memory MongoDB and do not modify the Atlas database:
 
 ```bash
 cd Server
 npm test
 ```
 
-Tests use an in-memory MongoDB (downloaded on first run), so they never touch your real database.
+Build the frontend:
 
-## API
+```bash
+cd Client
+npm run build
+```
 
-Auth uses a JWT sent as `Authorization: Bearer <token>`.
+## API overview
+
+Authentication uses a JWT sent as `Authorization: Bearer <token>`.
 
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
@@ -98,55 +135,52 @@ Auth uses a JWT sent as `Authorization: Bearer <token>`.
 | POST | `/api/auth/register` | Public | Create a student or recruiter account |
 | POST | `/api/auth/login` | Public | Log in |
 | GET, PATCH | `/api/auth/me` | Signed in | Read or update own profile |
-| GET | `/api/opportunities` | Public | List with filters `type`, `domain`, `mode`, `location`, `q` and paging `page`, `limit` |
-| GET | `/api/opportunities/filters` | Public | Values for filter dropdowns |
-| GET | `/api/opportunities/:id` | Public | One opportunity |
+| GET | `/api/opportunities` | Public | List/filter opportunities using `type`, `domain`, `mode`, `location`, `q`, `page` and `limit` |
+| GET | `/api/opportunities/filters` | Public | Filter dropdown values |
+| GET | `/api/opportunities/:id` | Public | Opportunity details |
 | GET | `/api/opportunities/mine` | Recruiter | Own listings |
 | POST | `/api/opportunities` | Recruiter | Create a listing |
-| PATCH, DELETE | `/api/opportunities/:id` | Owner | Update or delete a listing |
-| GET | `/api/saved`, `/api/saved/ids` | Student | Saved opportunities |
-| POST, DELETE | `/api/saved/:opportunityId` | Student | Save or unsave |
+| PATCH, DELETE | `/api/opportunities/:id` | Listing owner | Update or delete a listing |
+| GET | `/api/saved`, `/api/saved/ids` | Student | List saved opportunities |
+| POST, DELETE | `/api/saved/:opportunityId` | Student | Save or unsave an opportunity |
 | POST | `/api/contact` | Public | Store a contact message |
 
-## Security
+## Security notes
 
-- Passwords hashed with bcrypt, JWT sessions, generic login errors
-- Role checks on every write route and ownership checks on update and delete
-- Helmet, restricted CORS, request size limit, input whitelisting and validation
-- Rate limits: general API, strict on login, registration and contact
+- Passwords are hashed with bcrypt; JWT signing secrets remain in server-side environment variables.
+- Role checks protect write endpoints; recruiters can only edit/delete their own listings.
+- Request bodies are limited and fields are whitelisted/validated.
+- Helmet security headers, restricted CORS and rate limits are enabled.
+- Never commit `.env` files or expose database/JWT secrets in source code, screenshots or support requests.
 
-## Status
+## Current scope and limitations
 
-Portfolio project in development.
+- The ten current sample opportunities are fictional demonstration records, clearly labelled as such.
+- Company/recruiter identity verification, live third-party job feeds, in-platform applications, applicant tracking and AI matching are not implemented.
+- Public recruiter registration is available; company verification is not currently part of the MVP.
+- Contact messages are stored in the database; no email delivery workflow is configured.
 
-- Working: authentication and roles, opportunity CRUD with ownership, search, filters and pagination, saved opportunities, student profile, contact form, automated API tests
-- Planned: deployment, CI, richer recruiter tools
+## Deployment configuration
 
-## Run from the repo root
+### Frontend Vercel project
 
-```bash
-npm run install:all   # installs Server and Client packages
-npm run dev:server    # backend on http://localhost:5000
-npm run dev:client    # frontend on http://localhost:5173
-npm test              # backend API tests
-```
+- Project: `campus-career-hub`
+- Root directory: `Client`
+- Framework: Vite
+- Environment variable: `VITE_API_BASE_URL=https://campus-career-hub-api.vercel.app`
+- `Client/vercel.json` rewrites client-side routes to `index.html` and gives static images long-lived caching headers.
 
-## Deployment
+### Backend Vercel project
 
-The frontend is a static Vite app (Vercel). The backend is an Express server (Render, Railway or any Node host) that talks to MongoDB Atlas.
+- Project: `campus-career-hub-api`
+- Root directory: `Server`
+- Serverless entry point: `Server/api/index.js`
+- Environment variables: `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `NODE_ENV=production` and `CLIENT_URL`.
+- `CLIENT_URL` must contain the exact deployed frontend origins, comma-separated and without trailing slashes.
 
-### 1. Backend (Render)
+### MongoDB Atlas
 
-1. New Web Service from this GitHub repo, **Root Directory** `Server`.
-2. Build command `npm install`, start command `npm start`.
-3. Environment variables: `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `NODE_ENV=production`, and `CLIENT_URL` (your Vercel URL, no trailing slash).
-4. In MongoDB Atlas, allow the host in **Network Access**.
-5. Check `https://<your-backend>/api/health` returns `{"status":"ok"}`.
+- Atlas database: `campusCareerHub`
+- The application database user is scoped to read/write access on this database.
+- The Atlas Network Access list currently allows `0.0.0.0/0` because Vercel serverless egress IPs are dynamic. Keep the database user's permissions least-privileged and never expose its credentials to the frontend.
 
-### 2. Frontend (Vercel)
-
-1. Import the repo, **Root Directory** `Client`, framework preset Vite.
-2. Environment variable `VITE_API_BASE_URL` = your backend URL (no trailing slash). It is baked in at build time, so redeploy after changing it.
-3. `Client/vercel.json` already rewrites all routes to `index.html`, so page refreshes on `/jobs` and similar routes work.
-
-Never commit `.env` files or paste secrets into issues or chats.
