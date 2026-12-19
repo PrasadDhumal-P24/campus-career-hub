@@ -22,7 +22,7 @@ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173,http://
     .map((origin) => origin.trim())
     .filter(Boolean);
 
-// Needed on hosts like Render so rate limiting sees the real client IP
+// Needed behind a proxy (Vercel, Render) so rate limiting sees the real client IP
 if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
 
 // Middleware
@@ -38,6 +38,13 @@ app.use("/api", apiLimiter);
 
 // Routes
 app.get("/api/health", (req, res) => res.status(200).json({ status: "ok" }));
+
+// Connect on demand (reuses the open connection). Needed for serverless hosting.
+app.use("/api", async (req, res, next) => {
+    await connectDB();
+    next();
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/opportunities", opportunityRoutes);
 app.use("/api/saved", savedRoutes);
